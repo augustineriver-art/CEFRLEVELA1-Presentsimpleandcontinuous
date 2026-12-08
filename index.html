@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>时态像素对决 · Tense Pixel Battle (CEFR Pre-A1–A1)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #060913;
+      color: #f8fafc;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .pixel-art {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      shape-rendering: crispEdges;
+    }
+
+    /* Arena Base Theme */
+    .arena-base {
+      background:
+        radial-gradient(circle at 20% 24%, rgba(244, 63, 94, 0.26), transparent 46%),
+        radial-gradient(circle at 80% 24%, rgba(56, 189, 248, 0.26), transparent 46%),
+        linear-gradient(180deg, #0b132b 0%, #1b263b 58%, #090d16 100%);
+    }
+
+    /* 6 Elemental Full-Arena Attack VFX Overlays */
+    .vfx-water {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.65), rgba(2, 132, 199, 0.45) 50%, transparent 80%),
+        linear-gradient(180deg, #082f49 0%, #0369a1 58%, #041524 100%) !important;
+    }
+    .vfx-grass {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(74, 222, 128, 0.62), rgba(5, 150, 105, 0.45) 50%, transparent 80%),
+        linear-gradient(180deg, #052e16 0%, #065f46 58%, #02170d 100%) !important;
+    }
+    .vfx-electric {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(253, 224, 71, 0.78), rgba(234, 179, 8, 0.45) 48%, transparent 78%),
+        linear-gradient(180deg, #272004 0%, #713f12 58%, #0f0c02 100%) !important;
+    }
+    .vfx-fighting {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(251, 146, 60, 0.72), rgba(220, 38, 38, 0.5) 50%, transparent 80%),
+        linear-gradient(180deg, #3b0712 0%, #991b1b 58%, #140407 100%) !important;
+    }
+    .vfx-fire {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(249, 115, 22, 0.78), rgba(225, 29, 72, 0.52) 50%, transparent 82%),
+        linear-gradient(180deg, #2b0909 0%, #9a3412 58%, #120404 100%) !important;
+    }
+    .vfx-dragon {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(192, 132, 252, 0.78), rgba(79, 70, 229, 0.52) 50%, transparent 82%),
+        linear-gradient(180deg, #1e1b4b 0%, #581c87 58%, #09061a 100%) !important;
+    }
+    .vfx-recoil {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(148, 163, 184, 0.45), rgba(244, 63, 94, 0.25) 55%, transparent 80%),
+        linear-gradient(180deg, #1e1b2e 0%, #33182b 58%, #09070f 100%) !important;
+    }
+
+    /* Perspective Pixel Grid Floor */
+    .pixel-floor {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.09) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 2px, transparent 2px);
+      background-size: 28px 20px;
+      transform: perspective(300px) rotateX(62deg);
+      transform-origin: center bottom;
+    }
+
+    /* Evolved Aura Glow */
+    .evolved-aura-p1 {
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.9)) drop-shadow(0 0 18px rgba(244, 63, 94, 0.75));
+    }
+    .evolved-aura-p2 {
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.9)) drop-shadow(0 0 18px rgba(56, 189, 248, 0.75));
+    }
+
+    /* Sprite Keyframes */
+    @keyframes idleLeft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes idleRight {
+      0%, 100% { transform: translateY(0) scaleX(-1); }
+      50% { transform: translateY(-6px) scaleX(-1); }
+    }
+    @keyframes dashLeft {
+      0% { transform: translateX(0) scale(1); }
+      30% { transform: translateX(-14px) scale(0.95); }
+      65% { transform: translateX(115px) scale(1.16); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    @keyframes dashRight {
+      0% { transform: translateX(0) scaleX(-1) scale(1); }
+      30% { transform: translateX(14px) scaleX(-1) scale(0.95); }
+      65% { transform: translateX(-115px) scaleX(-1) scale(1.16); }
+      100% { transform: translateX(0) scaleX(-1) scale(1); }
+    }
+    @keyframes hurtLeft {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      20% { transform: translateX(-14px); filter: brightness(2.8) saturate(3); }
+      45% { transform: translateX(12px); filter: brightness(0.6); }
+      70% { transform: translateX(-8px); filter: brightness(2.2); }
+    }
+    @keyframes hurtRight {
+      0%, 100% { transform: translateX(0) scaleX(-1); filter: brightness(1); }
+      20% { transform: translateX(14px) scaleX(-1); filter: brightness(2.8) saturate(3); }
+      45% { transform: translateX(-12px) scaleX(-1); filter: brightness(0.6); }
+      70% { transform: translateX(8px) scaleX(-1); filter: brightness(2.2); }
+    }
+    @keyframes shakeHeavy {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-10px, 6px); }
+      30% { transform: translate(10px, -6px); }
+      45% { transform: translate(-8px, -4px); }
+      60% { transform: translate(8px, 4px); }
+      80% { transform: translate(-4px, 2px); }
+    }
+    @keyframes floatPopup {
+      0% { transform: translateY(8px) scale(0.75); opacity: 0; }
+      22% { transform: translateY(-8px) scale(1.15); opacity: 1; }
+      80% { transform: translateY(-22px) scale(1); opacity: 1; }
+      100% { transform: translateY(-34px) scale(0.95); opacity: 0; }
+    }
+    @keyframes shieldBurst {
+      0% { transform: scale(0.45); opacity: 0; }
+      30% { transform: scale(1.12); opacity: 1; }
+      80% { transform: scale(1); opacity: 0.92; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+    @keyframes zzzFloat {
+      0% { transform: translate(0, 0) scale(0.8); opacity: 0.2; }
+      50% { transform: translate(6px, -10px) scale(1.05); opacity: 1; }
+      100% { transform: translate(12px, -20px) scale(0.9); opacity: 0; }
+    }
+    @keyframes elemImpact {
+      0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+      30% { transform: scale(1.2) rotate(5deg); opacity: 1; }
+      75% { transform: scale(1.05) rotate(0deg); opacity: 0.95; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+
+    .anim-idle-l { animation: idleLeft 1.4s steps(4) infinite; }
+    .anim-idle-r { animation: idleRight 1.4s steps(4) infinite; }
+    .anim-dash-l { animation: dashLeft 0.52s steps(6); }
+    .anim-dash-r { animation: dashRight 0.52s steps(6); }
+    .anim-hurt-l { animation: hurtLeft 0.48s steps(5); }
+    .anim-hurt-r { animation: hurtRight 0.48s steps(5); }
+    .anim-shake { animation: shakeHeavy 0.48s ease-in-out; }
+    .anim-popup { animation: floatPopup 1.4s ease-out forwards; }
+    .anim-shield { animation: shieldBurst 1.15s ease-out forwards; }
+    .anim-zzz { animation: zzzFloat 1.6s ease-in-out infinite; }
+    .anim-elem-impact { animation: elemImpact 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    .hp-bar-fill {
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+
+    .spell-opt {
+      transition: transform 0.08s ease, border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .spell-opt:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .spell-opt:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="flex flex-col h-[100dvh] w-full overflow-hidden">
+
+  <!-- Top Utility Bar (42px) -->
+  <header class="h-[42px] shrink-0 bg-slate-950 border-b border-slate-800 px-3 sm:px-5 flex items-center justify-between z-40">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="text-base">👾</span>
+      <span class="font-pixel text-[10px] sm:text-xs text-amber-300 truncate">TENSE PIXEL BATTLE</span>
+      <span class="hidden md:inline-block px-2 py-0.5 rounded bg-slate-800 text-[10px] font-black text-emerald-300">CEFR Pre-A1–A1</span>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btn-global-mode" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-black text-emerald-300 transition">
+        🧩 OPTIONS
+      </button>
+      <button id="btn-sfx" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-black text-slate-200 transition">
+        🔊 SFX
+      </button>
+      <button id="btn-open-setup" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-[11px] font-black text-amber-300 transition">
+        ⚙️ SETUP
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Strict Top-to-Bottom Split Screen -->
+  <main class="flex-1 flex flex-col min-h-0 w-full max-w-7xl mx-auto p-2 sm:p-2.5 gap-2">
+
+    <!-- ==================== TOP HALF (~46%): RETRO PIXEL BATTLE ARENA ==================== -->
+    <section id="arena" class="arena-base relative h-[46%] min-h-[215px] w-full rounded-2xl sm:rounded-3xl border-2 border-slate-700/80 shadow-2xl overflow-hidden flex flex-col justify-between p-2.5 sm:p-4">
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 pixel-floor opacity-65"></div>
+
+      <!-- Top HUD Row: TEAM A Status | Round & Clock | TEAM B Status -->
+      <div class="relative z-20 grid grid-cols-12 items-start gap-2 sm:gap-3">
+        <!-- TEAM A HUD -->
+        <div class="col-span-5 bg-slate-950/90 border-2 border-rose-500/70 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 backdrop-blur-sm">
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-1.5 py-0.5 rounded bg-rose-500 text-white font-pixel text-[8px]">A</span>
+              <span id="hud-p1-name" class="font-black text-xs sm:text-sm text-white truncate">TEAM A</span>
+              <span id="hud-p1-evo" class="hidden px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[9px] shrink-0">👑EVO +2</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span id="hud-p1-sleep" class="hidden px-1.5 py-0.5 rounded bg-indigo-500 text-white font-black text-[9px]">💤2T</span>
+              <span id="hud-p1-lv" class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-pixel text-[8px]">LV.1</span>
+            </div>
+          </div>
+
+          <!-- HP & Shield Bar -->
+          <div class="w-full h-3 sm:h-3.5 bg-slate-900 rounded p-0.5 border border-slate-700 overflow-hidden flex">
+            <div id="hud-p1-hp-bar" class="hp-bar-fill h-full rounded-xs bg-emerald-400" style="width: 100%;"></div>
+          </div>
+
+          <div class="flex items-center justify-between mt-1 text-[10px] sm:text-xs font-black">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-300">HP <strong id="hud-p1-hp-val" class="text-white">100</strong></span>
+              <span id="hud-p1-shield-badge" class="hidden px-1.5 py-0.2 rounded bg-cyan-400/20 border border-cyan-400/50 text-cyan-300 text-[10px]">🛡️ 0</span>
+            </div>
+            <span id="hud-p1-streak" class="text-rose-300">🔥0/5 · ⚔️15</span>
+          </div>
+        </div>
+
+        <!-- Center Round & Timer -->
+        <div class="col-span-2 flex flex-col items-center justify-center">
+          <div class="px-2 py-0.5 sm:py-1 rounded-xl bg-slate-950/90 border border-slate-700 text-center">
+            <div class="font-pixel text-[7px] text-slate-400">ROUND</div>
+            <div class="font-black text-xs sm:text-sm text-amber-300 leading-tight">
+              <span id="hud-round">1</span>
+            </div>
+          </div>
+          <div id="hud-clock" class="mt-1 px-2 py-0.5 rounded-full bg-indigo-600 text-white font-black text-[10px] sm:text-xs shadow">
+            25s
+          </div>
+        </div>
+
+        <!-- TEAM B HUD -->
+        <div class="col-span-5 bg-slate-950/90 border-2 border-sky-400/70 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 backdrop-blur-sm">
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <div class="flex items-center gap-1 shrink-0">
+              <span id="hud-p2-lv" class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-pixel text-[8px]">LV.1</span>
+              <span id="hud-p2-sleep" class="hidden px-1.5 py-0.5 rounded bg-indigo-500 text-white font-black text-[9px]">💤2T</span>
+            </div>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="hud-p2-evo" class="hidden px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[9px] shrink-0">👑EVO +2</span>
+              <span id="hud-p2-name" class="font-black text-xs sm:text-sm text-white truncate">TEAM B</span>
+              <span class="px-1.5 py-0.5 rounded bg-sky-400 text-slate-950 font-pixel text-[8px]">B</span>
+            </div>
+          </div>
+
+          <!-- HP & Shield Bar -->
+          <div class="w-full h-3 sm:h-3.5 bg-slate-900 rounded p-0.5 border border-slate-700 overflow-hidden flex justify-end">
+            <div id="hud-p2-hp-bar" class="hp-bar-fill h-full rounded-xs bg-emerald-400" style="width: 100%;"></div>
+          </div>
+
+          <div class="flex items-center justify-between mt-1 text-[10px] sm:text-xs font-black">
+            <span id="hud-p2-streak" class="text-sky-300">🔥0/5 · ⚔️15</span>
+            <div class="flex items-center gap-1.5">
+              <span id="hud-p2-shield-badge" class="hidden px-1.5 py-0.2 rounded bg-cyan-400/20 border border-cyan-400/50 text-cyan-300 text-[10px]">🛡️ 0</span>
+              <span class="text-slate-300">HP <strong id="hud-p2-hp-val" class="text-white">100</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Battle Stage Floor: TEAM A Sprite | Elemental Attack FX & Callout | TEAM B Sprite -->
+      <div class="relative z-20 flex-1 flex items-end justify-between px-4 sm:px-16 pb-1">
+        <!-- TEAM A Monster -->
+        <div class="relative flex flex-col items-center">
+          <div id="pop-p1" class="hidden absolute -top-9 z-30 whitespace-nowrap font-black text-base sm:text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]"></div>
+          <div id="zzz-p1" class="hidden absolute -top-7 -right-3 z-30 font-pixel text-xs text-indigo-300 anim-zzz">Zzz</div>
+          <!-- Hexagonal Shield -->
+          <div id="shield-p1" class="hidden absolute inset-0 -m-4 z-20 flex items-center justify-center pointer-events-none">
+            <svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-[0_0_16px_#38bdf8]">
+              <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="5"/>
+            </svg>
+          </div>
+          <!-- Elemental Hit Overlay on TEAM A -->
+          <div id="elem-hit-p1" class="hidden absolute inset-0 -m-5 z-30 flex items-center justify-center pointer-events-none"></div>
+          <div id="sprite-p1" class="w-20 h-20 sm:w-28 sm:h-28 anim-idle-l relative z-10"></div>
+          <div class="w-20 sm:w-28 h-3 -mt-1 bg-rose-500/35 border border-rose-400/60 rounded-xs"></div>
+        </div>
+
+        <!-- Center Projectile Beam & Callout Banner -->
+        <div class="flex-1 flex flex-col items-center justify-center relative h-24 mx-2">
+          <div id="beam-p1" class="hidden absolute left-0 right-0 z-20 rounded-full"></div>
+          <div id="beam-p2" class="hidden absolute left-0 right-0 z-20 rounded-full"></div>
+
+          <div id="callout-box" class="z-30 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-slate-950/90 border border-slate-700 text-center shadow-xl">
+            <div id="callout-top" class="font-pixel text-[9px] sm:text-[11px] text-amber-300">⚡ TENSE PIXEL PK</div>
+            <div id="callout-bot" class="text-[11px] font-bold text-slate-300 mt-1">5-Streak = Awakening Reward!</div>
+          </div>
+        </div>
+
+        <!-- TEAM B Monster -->
+        <div class="relative flex flex-col items-center">
+          <div id="pop-p2" class="hidden absolute -top-9 z-30 whitespace-nowrap font-black text-base sm:text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]"></div>
+          <div id="zzz-p2" class="hidden absolute -top-7 -left-3 z-30 font-pixel text-xs text-indigo-300 anim-zzz">Zzz</div>
+          <!-- Hexagonal Shield -->
+          <div id="shield-p2" class="hidden absolute inset-0 -m-4 z-20 flex items-center justify-center pointer-events-none">
+            <svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-[0_0_16px_#38bdf8]">
+              <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="5"/>
+            </svg>
+          </div>
+          <!-- Elemental Hit Overlay on TEAM B -->
+          <div id="elem-hit-p2" class="hidden absolute inset-0 -m-5 z-30 flex items-center justify-center pointer-events-none"></div>
+          <div id="sprite-p2" class="w-20 h-20 sm:w-28 sm:h-28 anim-idle-r relative z-10"></div>
+          <div class="w-20 sm:w-28 h-3 -mt-1 bg-sky-400/35 border border-sky-300/60 rounded-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BOTTOM HALF (~54%): DUAL PLAYER QUESTION CONSOLES ==================== -->
+    <section class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-2.5 relative">
+
+      <!-- TEAM A CONSOLE (LEFT) -->
+      <div class="relative rounded-2xl sm:rounded-3xl bg-slate-900/95 border-2 border-rose-500/60 p-2.5 sm:p-3.5 flex flex-col justify-between overflow-hidden">
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded bg-rose-500 text-white font-pixel text-[8px]">TEAM A · 1–4</span>
+            <span id="p1-tier-tag" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-pixel text-[8px]">LV.1 SIMPLE</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="p1-elem-tag" class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[10px] font-black">🔥 FIRE</span>
+            <button id="btn-p1-mode" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-black text-slate-200">
+              ⌨️ TYPE
+            </button>
+          </div>
+        </div>
+
+        <!-- Sentence Prompt Box (NO grammar rules or hints!) -->
+        <div class="my-auto py-1.5 px-3 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col justify-center min-h-[68px] sm:min-h-[82px]">
+          <p id="p1-sentence" class="text-sm sm:text-base lg:text-lg font-extrabold text-white leading-snug">
+            Look! The dog ______ now.
+            <span class="inline-block ml-1 px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-300 font-black text-xs sm:text-sm">[run]</span>
+          </p>
+        </div>
+
+        <!-- 4 Spelling Options OR Typing Box -->
+        <div id="p1-opts-grid" class="grid grid-cols-2 gap-1.5 sm:gap-2"></div>
+        <div id="p1-type-box" class="hidden flex gap-2">
+          <input id="p1-type-inp" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type verb form..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border-2 border-rose-500/50 text-white font-black text-sm sm:text-base focus:outline-none focus:border-rose-400" />
+          <button id="p1-type-sub" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black text-xs sm:text-sm shrink-0">LOCK ⚡</button>
+        </div>
+
+        <!-- Anti-Cheat Lock Mask -->
+        <div id="p1-lock-mask" class="hidden absolute inset-0 bg-slate-950/94 backdrop-blur-md z-20 flex flex-col items-center justify-center p-4 text-center">
+          <div class="text-3xl mb-1">⚡</div>
+          <div class="font-pixel text-xs text-rose-400">LOCKED ⚡</div>
+          <div id="p1-lock-time" class="text-xs font-black text-slate-400 mt-1.5">0.00s</div>
+        </div>
+
+        <!-- Sleep Status Mask -->
+        <div id="p1-sleep-mask" class="hidden absolute inset-0 bg-indigo-950/95 backdrop-blur-md z-30 flex flex-col items-center justify-center p-4 text-center">
+          <div class="text-4xl mb-1 animate-bounce">💤</div>
+          <div class="font-pixel text-xs text-indigo-300">ASLEEP · Zzz...</div>
+          <div id="p1-sleep-turns" class="text-xs font-black text-indigo-200 mt-1.5">Skipping 2 turns</div>
+        </div>
+      </div>
+
+      <!-- TEAM B CONSOLE (RIGHT) -->
+      <div class="relative rounded-2xl sm:rounded-3xl bg-slate-900/95 border-2 border-sky-400/60 p-2.5 sm:p-3.5 flex flex-col justify-between overflow-hidden">
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded bg-sky-400 text-slate-950 font-pixel text-[8px]">TEAM B · 7–0</span>
+            <span id="p2-tier-tag" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-pixel text-[8px]">LV.1 SIMPLE</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="p2-elem-tag" class="px-2 py-0.5 rounded bg-sky-400/15 text-sky-300 text-[10px] font-black">💧 WATER</span>
+            <button id="btn-p2-mode" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-black text-slate-200">
+              ⌨️ TYPE
+            </button>
+          </div>
+        </div>
+
+        <!-- Sentence Prompt Box (NO grammar rules or hints!) -->
+        <div class="my-auto py-1.5 px-3 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col justify-center min-h-[68px] sm:min-h-[82px]">
+          <p id="p2-sentence" class="text-sm sm:text-base lg:text-lg font-extrabold text-white leading-snug">
+            I ______ milk every morning.
+            <span class="inline-block ml-1 px-2 py-0.5 rounded bg-sky-400/20 border border-sky-400/40 text-sky-300 font-black text-xs sm:text-sm">[drink]</span>
+          </p>
+        </div>
+
+        <!-- 4 Spelling Options OR Typing Box -->
+        <div id="p2-opts-grid" class="grid grid-cols-2 gap-1.5 sm:gap-2"></div>
+        <div id="p2-type-box" class="hidden flex gap-2">
+          <input id="p2-type-inp" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type verb form..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border-2 border-sky-400/50 text-white font-black text-sm sm:text-base focus:outline-none focus:border-sky-300" />
+          <button id="p2-type-sub" type="button" class="px-4 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs sm:text-sm shrink-0">LOCK ⚡</button>
+        </div>
+
+        <!-- Anti-Cheat Lock Mask -->
+        <div id="p2-lock-mask" class="hidden absolute inset-0 bg-slate-950/94 backdrop-blur-md z-20 flex flex-col items-center justify-center p-4 text-center">
+          <div class="text-3xl mb-1">⚡</div>
+          <div class="font-pixel text-xs text-sky-400">LOCKED ⚡</div>
+          <div id="p2-lock-time" class="text-xs font-black text-slate-400 mt-1.5">0.00s</div>
+        </div>
+
+        <!-- Sleep Status Mask -->
+        <div id="p2-sleep-mask" class="hidden absolute inset-0 bg-indigo-950/95 backdrop-blur-md z-30 flex flex-col items-center justify-center p-4 text-center">
+          <div class="text-4xl mb-1 animate-bounce">💤</div>
+          <div class="font-pixel text-xs text-indigo-300">ASLEEP · Zzz...</div>
+          <div id="p2-sleep-turns" class="text-xs font-black text-indigo-200 mt-1.5">Skipping 2 turns</div>
+        </div>
+      </div>
+
+      <!-- Round Resolution Action Bar -->
+      <div id="round-bar" class="hidden md:col-span-2 rounded-2xl bg-slate-950/95 border-2 border-amber-400 px-3.5 py-2 flex items-center justify-between gap-2 shadow-2xl z-30">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm font-black min-w-0">
+          <span id="bar-badge" class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 shrink-0">RESULT</span>
+          <span id="bar-p1-res" class="text-rose-300 truncate">TEAM A: run → is running</span>
+          <span class="text-slate-600">|</span>
+          <span id="bar-p2-res" class="text-sky-300 truncate">TEAM B: drink → drink</span>
+        </div>
+        <button id="btn-next-round" type="button" class="px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs sm:text-sm shrink-0 shadow">
+          NEXT ▶
+        </button>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== 5-STREAK AWAKENING REWARD MODAL ==================== -->
+  <div id="modal-reward" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-900 border-4 border-amber-400 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-[0_0_50px_rgba(251,191,36,0.4)] text-center">
+      <div class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 font-pixel text-[10px] mb-2">
+        🔥 5-STREAK AWAKENING!
+      </div>
+      <h3 id="reward-team-title" class="text-xl sm:text-2xl font-black text-white">
+        TEAM A 达成 5 连胜！请选择一项觉醒奖励：
+      </h3>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5 text-left">
+        <!-- Option 1: Evolve Form -->
+        <button type="button" data-reward="evolve" class="reward-choice-btn p-4 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/10 hover:from-amber-500/35 hover:to-orange-500/25 border-2 border-amber-400 transition flex items-start gap-3">
+          <span class="text-2xl shrink-0">👑</span>
+          <div>
+            <div class="font-black text-sm sm:text-base text-amber-300">1. 进化形态 (Evolve)</div>
+            <div class="text-xs font-bold text-slate-300 mt-0.5">精灵外观进化，即使今后做错题回到 LV.1，基础伤害永久 +2！</div>
+          </div>
+        </button>
+
+        <!-- Option 2: Shield +10 -->
+        <button type="button" data-reward="shield" class="reward-choice-btn p-4 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-sky-500/10 hover:from-cyan-500/35 hover:to-sky-500/25 border-2 border-cyan-400 transition flex items-start gap-3">
+          <span class="text-2xl shrink-0">🛡️</span>
+          <div>
+            <div class="font-black text-sm sm:text-base text-cyan-300">2. 能量护盾 +10</div>
+            <div class="text-xs font-bold text-slate-300 mt-0.5">获得 10 点护盾值，优先抵消对手造成的伤害！</div>
+          </div>
+        </button>
+
+        <!-- Option 3: Heal +30 -->
+        <button type="button" data-reward="heal" class="reward-choice-btn p-4 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-green-500/10 hover:from-emerald-500/35 hover:to-green-500/25 border-2 border-emerald-400 transition flex items-start gap-3">
+          <span class="text-2xl shrink-0">💚</span>
+          <div>
+            <div class="font-black text-sm sm:text-base text-emerald-300">3. 生命恢复 +30 HP</div>
+            <div class="text-xs font-bold text-slate-300 mt-0.5">立即恢复 30 点生命值（不超过上限）。</div>
+          </div>
+        </button>
+
+        <!-- Option 4: Sleep Opponent 2 Turns -->
+        <button type="button" data-reward="sleep" class="reward-choice-btn p-4 rounded-2xl bg-gradient-to-br from-indigo-500/25 to-purple-500/15 hover:from-indigo-500/40 hover:to-purple-500/25 border-2 border-indigo-400 transition flex items-start gap-3">
+          <span class="text-2xl shrink-0">💤</span>
+          <div>
+            <div class="font-black text-sm sm:text-base text-indigo-300">4. 催眠对手 2 回合</div>
+            <div class="text-xs font-bold text-slate-300 mt-0.5">令对手陷入睡眠 2 回合，期间无法出招与防御！</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PRE-GAME SETUP MODAL (6 ELEMENTAL POKEMON) ==================== -->
+  <div id="modal-setup" class="fixed inset-0 z-50 bg-slate-950/94 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-900 border-2 border-slate-700 rounded-3xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl max-h-[95dvh] overflow-y-auto">
+      <div class="text-center mb-4">
+        <span class="px-2.5 py-0.5 rounded bg-amber-400/15 text-amber-300 font-pixel text-[9px]">CEFR Pre-A1–A1 · PRESENT SIMPLE vs. PRESENT CONTINUOUS</span>
+        <h2 class="text-xl sm:text-2xl font-black text-white mt-1.5">时态像素对决 · 选择出战精灵</h2>
+      </div>
+
+      <!-- TEAM A & TEAM B Pokemon Selectors -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-4">
+        <!-- TEAM A -->
+        <div class="rounded-2xl bg-rose-950/35 border-2 border-rose-500/50 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded bg-rose-500 text-white font-pixel text-[8px]">TEAM A · LEFT</span>
+            <span class="text-[11px] font-bold text-rose-300">Keys 1–4</span>
+          </div>
+          <input id="cfg-p1-name" type="text" maxlength="16" value="TEAM A" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-rose-500/40 text-white font-black text-sm mb-2.5 focus:outline-none" />
+          <div id="cfg-p1-grid" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+
+        <!-- TEAM B -->
+        <div class="rounded-2xl bg-sky-950/35 border-2 border-sky-400/50 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded bg-sky-400 text-slate-950 font-pixel text-[8px]">TEAM B · RIGHT</span>
+            <span class="text-[11px] font-bold text-sky-300">Keys 7–0</span>
+          </div>
+          <input id="cfg-p2-name" type="text" maxlength="16" value="TEAM B" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-sky-400/40 text-white font-black text-sm mb-2.5 focus:outline-none" />
+          <div id="cfg-p2-grid" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Starting HP & Input Mode -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+          <div class="text-[11px] font-extrabold text-slate-400 mb-1.5">STARTING HP (初始生命值)</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-hp="80" class="cfg-hp py-1.5 rounded-xl text-xs font-black bg-slate-900 border border-slate-800 text-slate-400">80 HP</button>
+            <button type="button" data-hp="100" class="cfg-hp py-1.5 rounded-xl text-xs font-black bg-emerald-400/20 border border-emerald-400 text-emerald-300">100 HP</button>
+            <button type="button" data-hp="120" class="cfg-hp py-1.5 rounded-xl text-xs font-black bg-slate-900 border border-slate-800 text-slate-400">120 HP</button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+          <div class="text-[11px] font-extrabold text-slate-400 mb-1.5">ANSWER MODE (作答方式)</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-mode="options" class="cfg-mode py-1.5 rounded-xl text-xs font-black bg-sky-400/20 border border-sky-400 text-sky-300">🧩 4 OPTIONS</button>
+            <button type="button" data-mode="typing" class="cfg-mode py-1.5 rounded-xl text-xs font-black bg-slate-900 border border-slate-800 text-slate-400">⌨️ TYPING</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-start-battle" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 via-amber-400 to-sky-400 text-slate-950 font-black text-base sm:text-lg shadow-lg hover:brightness-105 transition">
+        ⚔️ START PIXEL BATTLE
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== VICTORY PODIUM & REVIEW MODAL ==================== -->
+  <div id="modal-victory" class="hidden fixed inset-0 z-50 bg-slate-950/94 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-900 border-2 border-amber-400/60 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl max-h-[94dvh] overflow-y-auto">
+      <div class="text-center mb-4">
+        <div class="text-4xl mb-1">🏆</div>
+        <h2 id="vic-headline" class="text-xl sm:text-3xl font-black text-amber-300">TEAM A WINS!</h2>
+      </div>
+
+      <div id="vic-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-black text-slate-300">MISSED TENSES REVIEW (错题本)</span>
+          <span id="vic-err-count" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-xs font-black">0</span>
+        </div>
+        <div id="vic-err-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto"></div>
+      </div>
+
+      <div class="flex gap-3">
+        <button id="btn-rematch" type="button" class="flex-1 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base transition">
+          🔄 REMATCH
+        </button>
+        <button id="btn-reconfig" type="button" class="flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black text-sm sm:text-base transition">
+          ⚙️ SETUP
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. 6 ELEMENTAL 16x16 PIXEL POKEMON (BASE & EVOLVED FORMS + ATTACK VFX)
+     * =========================================================================
+     */
+    const POKEMON_ROSTER = [
+      {
+        id: 'water',
+        name: '碧波龟',
+        tag: '💧 WATER',
+        vfxClass: 'vfx-water',
+        beamClass: 'h-6 bg-gradient-to-r from-cyan-400 via-sky-200 to-white shadow-[0_0_28px_#22d3ee] border-y-2 border-cyan-100',
+        hitSvg: `
+          <svg viewBox="0 0 16 16" class="w-24 h-24 sm:w-32 sm:h-32 pixel-art anim-elem-impact">
+            <rect x="2" y="6" width="12" height="6" fill="#0284c7"/>
+            <rect x="4" y="4" width="8" height="8" fill="#38bdf8"/>
+            <rect x="3" y="2" width="2" height="2" fill="#bae6fd"/>
+            <rect x="11" y="1" width="2" height="2" fill="#bae6fd"/>
+            <rect x="7" y="2" width="2" height="2" fill="#ffffff"/>
+            <rect x="6" y="6" width="4" height="4" fill="#e0f2fe"/>
+          </svg>
+        `,
+        baseSvg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="7" y="1" width="2" height="2" fill="#7dd3fc"/>
+            <rect x="5" y="3" width="6" height="5" fill="#38bdf8"/>
+            <rect x="6" y="4" width="2" height="2" fill="#0f172a"/>
+            <rect x="9" y="4" width="2" height="2" fill="#0f172a"/>
+            <rect x="3" y="8" width="10" height="5" fill="#0284c7"/>
+            <rect x="5" y="9" width="6" height="3" fill="#e0f2fe"/>
+            <rect x="3" y="13" width="3" height="2" fill="#0369a1"/>
+            <rect x="10" y="13" width="3" height="2" fill="#0369a1"/>
+            <rect x="13" y="10" width="2" height="2" fill="#38bdf8"/>
+          </svg>
+        `,
+        evoSvg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="5" y="0" width="6" height="2" fill="#facc15"/>
+            <rect x="4" y="2" width="8" height="6" fill="#0ea5e9"/>
+            <rect x="6" y="4" width="2" height="2" fill="#ffffff"/>
+            <rect x="9" y="4" width="2" height="2" fill="#ffffff"/>
+            <rect x="1" y="6" width="3" height="3" fill="#bae6fd"/>
+            <rect x="12" y="6" width="3" height="3" fill="#bae6fd"/>
+            <rect x="2" y="8" width="12" height="5" fill="#0369a1"/>
+            <rect x="4" y="9" width="8" height="3" fill="#fef08a"/>
+            <rect x="3" y="13" width="3" height="3" fill="#0c4a6e"/>
+            <rect x="10" y="13" width="3" height="3" fill="#0c4a6e"/>
+          </svg>
+        `
+      },
+      {
+        id: 'grass',
+        name: '森叶兽',
+        tag: '🌿 GRASS',
+        vfxClass: 'vfx-grass',
+        beamClass: 'h-6 bg-gradient-to-r from-emerald-500 via-lime-300 to-white shadow-[0_0_28px_#4ade80] border-y-2 border-lime-100',
+        hitSvg: `
+          <svg viewBox="0 0 16 16" class="w-24 h-24 sm:w-32 sm:h-32 pixel-art anim-elem-impact">
+            <rect x="2" y="3" width="4" height="2" fill="#22c55e"/>
+            <rect x="10" y="2" width="4" height="2" fill="#4ade80"/>
+            <rect x="5" y="6" width="6" height="4" fill="#86efac"/>
+            <rect x="1" y="10" width="4" height="2" fill="#16a34a"/>
+            <rect x="11" y="11" width="4" height="2" fill="#22c55e"/>
+          </svg>
+        `,
+        baseSvg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="7" y="1" width="2" height="2" fill="#22c55e"/>
+            <rect x="4" y="3" width="8" height="5" fill="#34d399"/>
+            <rect x="5" y="5" width="2" height="1" fill="#0f172a"/>
+            <rect x="9" y="5" width="2" height="1" fill="#0f172a"/>
+            <rect x="4" y="8" width="8" height="5" fill="#10b981"/>
+            <rect x="6" y="9" width="4" height="3" fill="#d1fae5"/>
+            <rect x="4" y="13" width="2" height="2" fill="#047857"/>
+            <rect x="10" y="13" width="2" height="2" fill="#047857"/>
+            <rect x="12" y="8" width="3" height="3" fill="#6ee7b7"/>
+          </svg>
+        `,
+        evoSvg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="5" y="0" width="6" height="2" fill="#f43f5e"/>
+            <rect x="6" y="2" width="4" height="1" fill="#fde047"/>
+            <rect x="3" y="3" width="10" height="5" fill="#10b981"/>
+            <rect x="5" y="5" width="2" height="2" fill="#fef08a"/>
+            <rect x="9" y="5" width="2" height="2" fill="#fef08a"/>
+            <rect x="3" y="8" width="10" height="5" fill="#059669"/>
+            <rect x="5" y="9" width="6" height="3" fill="#a7f3d0"/>
+            <rect x="3" y="13" width="3" height="3" fill="#064e3b"/>
+            <rect x="10" y="13" width="3" height="3" fill="#064e3b"/>
+          </svg>
+        `
+      },
+      {
+        id: 'electric',
+        name: '雷电鼠',
+        tag: '⚡ ELEC',
+        vfxClass: 'vfx-electric',
+        beamClass: 'h-6 bg-gradient-to-r from-yellow-400 via-amber-200 to-white shadow-[0_0_30px_#facc15] border-y-2 border-white',
+        hitSvg: `
+          <svg viewBox="0 0 16 16" class="w-24 h-24 sm:w-32 sm:h-32 pixel-art anim-elem-impact">
+            <polygon points="9,1 4,8 8,8 6,15 13,7 9,7" fill="#fde047" stroke="#ca8a04" stroke-width="1"/>
+            <rect x="2" y="4" width="2" height="2" fill="#ffffff"/>
+            <rect x="12" y="10" width="2" height="2" fill="#ffffff"/>
+          </svg>
+        `,
+        baseSvg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="2" y="1" width="2" height="3" fill="#fde047"/>
+            <rect x="12" y="1" width="2" height="3" fill="#fde047"/>
+            <rect x="2" y="0" width="2" height="1" fill="#0f172a"/>
+            <rect x="12" y="0" width="2" height="1" fill="#0f172a"/>
+            <rect x="3" y="4" width="10" height="7" fill="#facc15"/>
+            <rect x="4" y="11" width="8" height="3" fill="#eab308"/>
+            <rect x="5" y="6" width="2" height="2" fill="#0f172a"/>
+            <rect x="9" y="6" width="2" height="2" fill="#0f172a"/>
+            <rect x="4" y="8" width="2" height="1" fill="#ef4444"/>
+            <rect x="10" y="8" width="2" height="1" fill="#ef4444"/>
+            <rect x="0" y="9" width="2" height="2" fill="#facc15"/>
+            <rect x="1" y="7" width="2" height="2" fill="#facc15"/>
+            <rect x="4" y="14" width="2" height="2" fill="#ca8a04"/>
+            <rect x="10" y="14" width="2" height="2" fill="#ca8a04"/>
+          </svg>
+        `,
+        evoSvg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="1" y="0" width="3" height="3" fill="#f97316"/>
+            <rect x="12" y="0" width="3" height="3" fill="#f97316"/>
+            <rect x="6" y="1" width="4" height="2" fill="#ffffff"/>
+            <rect x="3" y="3" width="10" height="8" fill="#f59e0b"/>
+            <rect x="4" y="11" width="8" height="3" fill="#d97706"/>
+            <rect x="5" y="5" width="2" height="2" fill="#0f172a"/>
+            <rect x="9" y="5" width="2" height="2" fill="#0f172a"/>
+            <rect x="4" y="8" width="2" height="1" fill="#fde047"/>
+            <rect x="10" y="8" width="2" height="1" fill="#fde047"/>
+            <rect x="4" y="14" width="3" height="2" fill="#92400e"/>
+            <rect x="9" y="14" width="3" height="2" fill="#92400e"/>
+          </svg>
+        `
+      },
+      {
+        id: 'fighting',
+        name: '烈拳猴',
+        tag: '🥊 FIGHT',
+        vfxClass: 'vfx-fighting',
+        beamClass: 'h-6 bg-gradient-to-r from-orange-600 via-amber-400 to-white shadow-[0_0_28px_#fb923c] border-y-2 border-orange-200',
+        hitSvg: `
+          <svg viewBox="0 0 16 16" class="w-24 h-24 sm:w-32 sm:h-32 pixel-art anim-elem-impact">
+            <rect x="4" y="4" width="8" height="8" fill="#f97316"/>
+            <rect x="5" y="5" width="6" height="6" fill="#fde047"/>
+            <rect x="1" y="7" width="3" height="2" fill="#ef4444"/>
+            <rect x="12" y="7" width="3" height="2" fill="#ef4444"/>
+            <rect x="7" y="1" width="2" height="3" fill="#ef4444"/>
+            <rect x="7" y="12" width="2" height="3" fill="#ef4444"/>
+          </svg>
+        `,
+        baseSvg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="4" y="2" width="8" height="2" fill="#ef4444"/>
+            <rect x="4" y="4" width="8" height="4" fill="#d97706"/>
+            <rect x="5" y="5" width="2" height="1" fill="#0f172a"/>
+            <rect x="9" y="5" width="2" height="1" fill="#0f172a"/>
+            <rect x="3" y="8" width="10" height="5" fill="#b45309"/>
+            <rect x="1" y="8" width="3" height="3" fill="#ef4444"/>
+            <rect x="12" y="8" width="3" height="3" fill="#ef4444"/>
+            <rect x="4" y="13" width="3" height="2" fill="#78350f"/>
+            <rect x="9" y="13" width="3" height="2" fill="#78350f"/>
+          </svg>
+        `,
+        evoSvg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="3" y="1" width="10" height="2" fill="#facc15"/>
+            <rect x="4" y="3" width="8" height="5" fill="#ea580c"/>
+            <rect x="5" y="5" width="2" height="1" fill="#ffffff"/>
+            <rect x="9" y="5" width="2" height="1" fill="#ffffff"/>
+            <rect x="2" y="8" width="12" height="5" fill="#9a3412"/>
+            <rect x="0" y="7" width="4" height="4" fill="#facc15"/>
+            <rect x="12" y="7" width="4" height="4" fill="#facc15"/>
+            <rect x="4" y="13" width="3" height="3" fill="#431407"/>
+            <rect x="9" y="13" width="3" height="3" fill="#431407"/>
+          </svg>
+        `
+      },
+      {
+        id: 'fire',
+        name: '烈焰龙',
+        tag: '🔥 FIRE',
+        vfxClass: 'vfx-fire',
+        beamClass: 'h-6 bg-gradient-to-r from-rose-600 via-orange-400 to-yellow-200 shadow-[0_0_30px_#f97316] border-y-2 border-amber-200',
+        hitSvg: `
+          <svg viewBox="0 0 16 16" class="w-24 h-24 sm:w-32 sm:h-32 pixel-art anim-elem-impact">
+            <rect x="6" y="1" width="4" height="3" fill="#ef4444"/>
+            <rect x="4" y="4" width="8" height="5" fill="#f97316"/>
+            <rect x="3" y="9" width="10" height="5" fill="#facc15"/>
+            <rect x="6" y="8" width="4" height="5" fill="#ffffff"/>
+          </svg>
+        `,
+        baseSvg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="4" y="1" width="2" height="2" fill="#f43f5e"/>
+            <rect x="10" y="1" width="2" height="2" fill="#f43f5e"/>
+            <rect x="4" y="3" width="8" height="6" fill="#fb7185"/>
+            <rect x="6" y="6" width="5" height="3" fill="#fde68a"/>
+            <rect x="5" y="4" width="2" height="2" fill="#0f172a"/>
+            <rect x="9" y="4" width="2" height="2" fill="#0f172a"/>
+            <rect x="4" y="9" width="8" height="4" fill="#e11d48"/>
+            <rect x="6" y="10" width="4" height="3" fill="#fef08a"/>
+            <rect x="4" y="13" width="3" height="2" fill="#be123c"/>
+            <rect x="9" y="13" width="3" height="2" fill="#be123c"/>
+            <rect x="12" y="10" width="2" height="2" fill="#f97316"/>
+            <rect x="14" y="8" width="2" height="2" fill="#fde047"/>
+          </svg>
+        `,
+        evoSvg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="3" y="0" width="2" height="3" fill="#facc15"/>
+            <rect x="11" y="0" width="2" height="3" fill="#facc15"/>
+            <rect x="0" y="4" width="3" height="4" fill="#38bdf8"/>
+            <rect x="13" y="4" width="3" height="4" fill="#38bdf8"/>
+            <rect x="4" y="3" width="8" height="5" fill="#f97316"/>
+            <rect x="5" y="4" width="2" height="2" fill="#ffffff"/>
+            <rect x="9" y="4" width="2" height="2" fill="#ffffff"/>
+            <rect x="3" y="8" width="10" height="5" fill="#dc2626"/>
+            <rect x="5" y="9" width="6" height="3" fill="#fde047"/>
+            <rect x="3" y="13" width="3" height="3" fill="#7f1d1d"/>
+            <rect x="10" y="13" width="3" height="3" fill="#7f1d1d"/>
+          </svg>
+        `
+      },
+      {
+        id: 'dragon',
+        name: '星辉龙',
+        tag: '🐉 DRAGO',
+        vfxClass: 'vfx-dragon',
+        beamClass: 'h-6 bg-gradient-to-r from-purple-600 via-fuchsia-400 to-cyan-200 shadow-[0_0_32px_#c084fc] border-y-2 border-purple-100',
+        hitSvg: `
+          <svg viewBox="0 0 16 16" class="w-24 h-24 sm:w-32 sm:h-32 pixel-art anim-elem-impact">
+            <rect x="7" y="1" width="2" height="14" fill="#c084fc"/>
+            <rect x="1" y="7" width="14" height="2" fill="#c084fc"/>
+            <rect x="4" y="4" width="8" height="8" fill="#818cf8"/>
+            <rect x="6" y="6" width="4" height="4" fill="#ffffff"/>
+          </svg>
+        `,
+        baseSvg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="3" y="1" width="2" height="2" fill="#a855f7"/>
+            <rect x="11" y="1" width="2" height="2" fill="#a855f7"/>
+            <rect x="4" y="3" width="8" height="5" fill="#818cf8"/>
+            <rect x="5" y="5" width="2" height="1" fill="#fde047"/>
+            <rect x="9" y="5" width="2" height="1" fill="#fde047"/>
+            <rect x="1" y="6" width="3" height="3" fill="#c084fc"/>
+            <rect x="12" y="6" width="3" height="3" fill="#c084fc"/>
+            <rect x="4" y="8" width="8" height="5" fill="#4f46e5"/>
+            <rect x="6" y="9" width="4" height="3" fill="#e0e7ff"/>
+            <rect x="4" y="13" width="3" height="2" fill="#312e81"/>
+            <rect x="9" y="13" width="3" height="2" fill="#312e81"/>
+          </svg>
+        `,
+        evoSvg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="6" y="0" width="4" height="2" fill="#fde047"/>
+            <rect x="2" y="1" width="2" height="3" fill="#e879f9"/>
+            <rect x="12" y="1" width="2" height="3" fill="#e879f9"/>
+            <rect x="0" y="5" width="4" height="4" fill="#a855f7"/>
+            <rect x="12" y="5" width="4" height="4" fill="#a855f7"/>
+            <rect x="4" y="3" width="8" height="5" fill="#6366f1"/>
+            <rect x="5" y="4" width="2" height="2" fill="#ffffff"/>
+            <rect x="9" y="4" width="2" height="2" fill="#ffffff"/>
+            <rect x="3" y="8" width="10" height="5" fill="#3730a3"/>
+            <rect x="5" y="9" width="6" height="3" fill="#f5d0fe"/>
+            <rect x="3" y="13" width="3" height="3" fill="#1e1b4b"/>
+            <rect x="10" y="13" width="3" height="3" fill="#1e1b4b"/>
+          </svg>
+        `
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. CEFR PRE-A1 TO A1 PRESENT SIMPLE vs. PRESENT CONTINUOUS BANK (48+ ITEMS)
+     *    - LV.1 SIMPLE (Streak 0, 4-6 words)
+     *    - LV.2 EXPANDED (Streak 1, 7-9 words + spelling traps)
+     *    - LV.3 COMPOUND (Streak 2, 10-13 words contrasting routine vs. now)
+     *    - LV.4 COMPLEX (Streak 3+, 13-16 words with because/when clauses)
+     * =========================================================================
+     */
+    const TENSE_TIERS = {
+      1: [
+        { id: 't1_01', base: 'run', ans: 'is running', opts: ['is running', 'runs', 'running', 'run'], s: 'Look! The dog ______ now.' },
+        { id: 't1_02', base: 'drink', ans: 'drink', opts: ['drink', 'drinks', 'am drinking', 'drinking'], s: 'I ______ milk every morning.' },
+        { id: 't1_03', base: 'walk', ans: 'walks', opts: ['walks', 'walk', 'is walking', 'walking'], s: 'She ______ to school every day.' },
+        { id: 't1_04', base: 'sing', ans: 'are singing', opts: ['are singing', 'is singing', 'sing', 'sings'], s: 'Listen! The birds ______ now.' },
+        { id: 't1_05', base: 'watch', ans: 'watches', opts: ['watches', 'watchs', 'is watching', 'watch'], s: 'Tom ______ TV every night.' },
+        { id: 't1_06', base: 'play', ans: 'are playing', opts: ['are playing', 'is playing', 'play', 'plays'], s: 'We ______ football right now.' },
+        { id: 't1_07', base: 'eat', ans: 'is eating', opts: ['is eating', 'eats', 'eat', 'eating'], s: 'Look! The cat ______ fish.' },
+        { id: 't1_08', base: 'read', ans: 'reads', opts: ['reads', 'read', 'is reading', 'reading'], s: 'Dad ______ books every evening.' },
+        { id: 't1_09', base: 'sleep', ans: 'is sleeping', opts: ['is sleeping', 'sleeps', 'sleep', 'sleeping'], s: 'Shh! The baby ______ now.' },
+        { id: 't1_10', base: 'like', ans: 'like', opts: ['like', 'likes', 'are liking', 'liking'], s: 'They ______ sweet red apples.' },
+        { id: 't1_11', base: 'jump', ans: 'is jumping', opts: ['is jumping', 'jumps', 'jump', 'jumping'], s: 'Look! The frog ______ now.' },
+        { id: 't1_12', base: 'get', ans: 'gets', opts: ['gets', 'get', 'is getting', 'getting'], s: 'Ben ______ up early every day.' }
+      ],
+      2: [
+        { id: 't2_01', base: 'swim', ans: 'is swimming', opts: ['is swimming', 'is swiming', 'swims', 'swim'], s: 'Look! My little brother ______ in the pool now.' },
+        { id: 't2_02', base: 'write', ans: 'is writing', opts: ['is writing', 'is writeing', 'writes', 'write'], s: 'Emma ______ a short letter to her friend now.' },
+        { id: 't2_03', base: 'study', ans: 'studies', opts: ['studies', 'studys', 'is studying', 'study'], s: 'My sister ______ English in her room every evening.' },
+        { id: 't2_04', base: 'go', ans: 'goes', opts: ['goes', 'gos', 'is going', 'go'], s: 'Lucy ______ to the city library on Sundays.' },
+        { id: 't2_05', base: 'have', ans: 'has', opts: ['has', 'haves', 'is having', 'have'], s: 'Our teacher ______ a big red bag every day.' },
+        { id: 't2_06', base: 'dance', ans: 'are dancing', opts: ['are dancing', 'are danceing', 'dance', 'dances'], s: 'Listen! The girls ______ to happy music right now.' },
+        { id: 't2_07', base: 'sit', ans: 'is sitting', opts: ['is sitting', 'is siting', 'sits', 'sit'], s: 'Look! A white cat ______ on the blue chair.' },
+        { id: 't2_08', base: 'make', ans: 'is making', opts: ['is making', 'is makeing', 'makes', 'make'], s: 'Mom is in the kitchen and she ______ a cake.' },
+        { id: 't2_09', base: 'wash', ans: 'washes', opts: ['washes', 'washs', 'is washing', 'wash'], s: 'Dad always ______ his blue car on Sunday mornings.' },
+        { id: 't2_10', base: 'fly', ans: 'flies', opts: ['flies', 'flys', 'is flying', 'fly'], s: 'That yellow bird usually ______ over our green garden.' },
+        { id: 't2_11', base: 'ride', ans: 'are riding', opts: ['are riding', 'are rideing', 'ride', 'rides'], s: 'Look! Tom and Jack ______ their bikes in the park.' },
+        { id: 't2_12', base: 'do', ans: 'does', opts: ['does', 'dos', 'is doing', 'do'], s: 'Kevin always ______ his homework right after dinner.' }
+      ],
+      3: [
+        { id: 't3_01', base: 'walk', ans: 'is walking', opts: ['is walking', 'walks', 'walk', 'walking'], s: 'Sam usually rides his bike, but today he ______ to school.' },
+        { id: 't3_02', base: 'draw', ans: 'is drawing', opts: ['is drawing', 'draws', 'draw', 'drawing'], s: 'My sister is in her room now and she ______ a picture.' },
+        { id: 't3_03', base: 'eat', ans: 'eats', opts: ['eats', 'eat', 'is eating', 'eating'], s: 'Ben likes apples, so he ______ one after lunch every day.' },
+        { id: 't3_04', base: 'watch', ans: 'is watching', opts: ['is watching', 'watches', 'watchs', 'watch'], s: 'Mia usually reads books, but she ______ a cartoon right now.' },
+        { id: 't3_05', base: 'play', ans: 'plays', opts: ['plays', 'plaies', 'is playing', 'play'], s: 'Peter loves music, and he ______ the piano every afternoon.' },
+        { id: 't3_06', base: 'run', ans: 'are running', opts: ['are running', 'are runing', 'run', 'runs'], s: 'The boys are on the playground now and they ______ very fast.' },
+        { id: 't3_07', base: 'clean', ans: 'cleans', opts: ['cleans', 'clean', 'is cleaning', 'cleaning'], s: 'Anna wants a tidy desk, so she ______ it every Friday.' },
+        { id: 't3_08', base: 'swim', ans: 'is swimming', opts: ['is swimming', 'is swiming', 'swims', 'swim'], s: 'Tim usually plays tennis on Saturdays, but today he ______.' },
+        { id: 't3_09', base: 'drink', ans: 'am drinking', opts: ['am drinking', 'is drinking', 'drink', 'drinks'], s: 'I usually drink tea, but I ______ cold orange juice now.' },
+        { id: 't3_10', base: 'study', ans: 'studies', opts: ['studies', 'studys', 'is studying', 'study'], s: 'David wants good grades, so he ______ hard at school every day.' },
+        { id: 't3_11', base: 'write', ans: 'are writing', opts: ['are writing', 'are writeing', 'write', 'writes'], s: 'The students are at their desks and they ______ new words now.' },
+        { id: 't3_12', base: 'go', ans: 'goes', opts: ['goes', 'gos', 'is going', 'go'], s: 'The zoo is near our house, so Lily ______ there every month.' }
+      ],
+      4: [
+        { id: 't4_01', base: 'sleep', ans: 'is sleeping', opts: ['is sleeping', 'sleeps', 'sleep', 'sleeping'], s: 'Be quiet, please, because the baby ______ in the bedroom right now.' },
+        { id: 't4_02', base: 'cook', ans: 'cooks', opts: ['cooks', 'cook', 'is cooking', 'cooking'], s: 'My dad always ______ dinner for us when he comes home from work.' },
+        { id: 't4_03', base: 'rain', ans: 'is raining', opts: ['is raining', 'rains', 'rain', 'raining'], s: 'Look out of the window because it ______ very hard at the moment.' },
+        { id: 't4_04', base: 'brush', ans: 'brushes', opts: ['brushes', 'brushs', 'is brushing', 'brush'], s: 'Tom always ______ his teeth carefully before he goes to bed at night.' },
+        { id: 't4_05', base: 'make', ans: 'are making', opts: ['are making', 'are makeing', 'make', 'makes'], s: 'Come to the art room now because the children ______ paper planes.' },
+        { id: 't4_06', base: 'help', ans: 'helps', opts: ['helps', 'help', 'is helping', 'helping'], s: 'Sarah is a kind girl, and she always ______ her mom on Sundays.' },
+        { id: 't4_07', base: 'sit', ans: 'is sitting', opts: ['is sitting', 'is siting', 'sits', 'sit'], s: 'Look at the big tree because a brown monkey ______ on a branch.' },
+        { id: 't4_08', base: 'wash', ans: 'washes', opts: ['washes', 'washs', 'is washing', 'wash'], s: 'When my brother finishes football practice, he always ______ his hands first.' },
+        { id: 't4_09', base: 'dance', ans: 'is dancing', opts: ['is dancing', 'is danceing', 'dances', 'dance'], s: 'Look at the stage now because our English teacher ______ with the class.' },
+        { id: 't4_10', base: 'carry', ans: 'carries', opts: ['carries', 'carrys', 'is carrying', 'carry'], s: 'Every morning before class, Leo ______ a heavy blue schoolbag to school.' },
+        { id: 't4_11', base: 'talk', ans: 'are talking', opts: ['are talking', 'is talking', 'talk', 'talks'], s: 'Please listen to the teacher because you and Ben ______ too loudly now.' },
+        { id: 't4_12', base: 'have', ans: 'has', opts: ['has', 'haves', 'is having', 'have'], s: 'When it is sunny on weekends, our family usually ______ a picnic outside.' }
+      ]
+    };
+
+    /**
+     * =========================================================================
+     * 3. SYNTHESIZED CHIPTUNE AUDIO (WEB AUDIO API)
+     * =========================================================================
+     */
+    class PixelSynth {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      tone(freq, type, dur, delay = 0, vol = 0.14, endFreq = null) {
+        if (!this.enabled) return;
+        try {
+          this.unlock();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch (err) {}
+      }
+
+      lock() { this.tone(760, 'square', 0.06, 0, 0.1, 1140); }
+      attack() {
+        this.tone(920, 'square', 0.25, 0, 0.15, 220);
+        this.tone(150, 'sawtooth', 0.24, 0.14, 0.2, 45);
+      }
+      shield() {
+        this.tone(660, 'triangle', 0.16, 0.1, 0.17);
+        this.tone(990, 'triangle', 0.22, 0.16, 0.17);
+      }
+      recoil() { this.tone(220, 'sawtooth', 0.22, 0, 0.15, 100); }
+      heal() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'triangle', 0.14, i * 0.07, 0.16));
+      }
+      evolve() {
+        [440, 554.37, 659.25, 880, 1108.73, 1318.5].forEach((f, i) => this.tone(f, 'square', 0.15, i * 0.08, 0.16));
+      }
+      sleep() {
+        [587.33, 523.25, 440, 392].forEach((f, i) => this.tone(f, 'sine', 0.22, i * 0.13, 0.16));
+      }
+      victory() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'square', 0.18, i * 0.11, 0.16));
+      }
+    }
+
+    const sfx = new PixelSynth();
+
+    /**
+     * =========================================================================
+     * 4. GAME STATE & CORE ENGINE
+     * =========================================================================
+     */
+    const BASE_DMG = 15;
+    const STREAK_DMG_BONUS = 5;
+    const RECOIL_DMG = 5;
+    const ROUND_TIME = 25;
+
+    const state = {
+      maxHp: 100,
+      defaultMode: 'options',
+      round: 1,
+      roundStartTs: 0,
+      resolved: false,
+      timeLeft: ROUND_TIME,
+      timerId: null,
+      pendingRewardTeam: null,
+      missedLog: [],
+
+      p1: {
+        name: 'TEAM A',
+        pokeId: 'fire',
+        hp: 100,
+        shield: 0,
+        streak: 0,
+        evolved: false,
+        sleepTurns: 0,
+        correct: 0,
+        mode: 'options',
+        usedIds: new Set(),
+        question: null,
+        choice: null,
+        lockTs: null
+      },
+      p2: {
+        name: 'TEAM B',
+        pokeId: 'water',
+        hp: 100,
+        shield: 0,
+        streak: 0,
+        evolved: false,
+        sleepTurns: 0,
+        correct: 0,
+        mode: 'options',
+        usedIds: new Set(),
+        question: null,
+        choice: null,
+        lockTs: null
+      }
+    };
+
+    const dom = {
+      arena: document.getElementById('arena'),
+
+      hudP1Name: document.getElementById('hud-p1-name'),
+      hudP2Name: document.getElementById('hud-p2-name'),
+      hudP1Evo: document.getElementById('hud-p1-evo'),
+      hudP2Evo: document.getElementById('hud-p2-evo'),
+      hudP1Sleep: document.getElementById('hud-p1-sleep'),
+      hudP2Sleep: document.getElementById('hud-p2-sleep'),
+      hudP1Lv: document.getElementById('hud-p1-lv'),
+      hudP2Lv: document.getElementById('hud-p2-lv'),
+      hudP1HpBar: document.getElementById('hud-p1-hp-bar'),
+      hudP2HpBar: document.getElementById('hud-p2-hp-bar'),
+      hudP1HpVal: document.getElementById('hud-p1-hp-val'),
+      hudP2HpVal: document.getElementById('hud-p2-hp-val'),
+      hudP1ShieldBadge: document.getElementById('hud-p1-shield-badge'),
+      hudP2ShieldBadge: document.getElementById('hud-p2-shield-badge'),
+      hudP1Streak: document.getElementById('hud-p1-streak'),
+      hudP2Streak: document.getElementById('hud-p2-streak'),
+      hudRound: document.getElementById('hud-round'),
+      hudClock: document.getElementById('hud-clock'),
+
+      spriteP1: document.getElementById('sprite-p1'),
+      spriteP2: document.getElementById('sprite-p2'),
+      popP1: document.getElementById('pop-p1'),
+      popP2: document.getElementById('pop-p2'),
+      zzzP1: document.getElementById('zzz-p1'),
+      zzzP2: document.getElementById('zzz-p2'),
+      shieldP1: document.getElementById('shield-p1'),
+      shieldP2: document.getElementById('shield-p2'),
+      elemHitP1: document.getElementById('elem-hit-p1'),
+      elemHitP2: document.getElementById('elem-hit-p2'),
+      beamP1: document.getElementById('beam-p1'),
+      beamP2: document.getElementById('beam-p2'),
+      calloutTop: document.getElementById('callout-top'),
+      calloutBot: document.getElementById('callout-bot'),
+
+      p1TierTag: document.getElementById('p1-tier-tag'),
+      p2TierTag: document.getElementById('p2-tier-tag'),
+      p1ElemTag: document.getElementById('p1-elem-tag'),
+      p2ElemTag: document.getElementById('p2-elem-tag'),
+      btnP1Mode: document.getElementById('btn-p1-mode'),
+      btnP2Mode: document.getElementById('btn-p2-mode'),
+      p1Sentence: document.getElementById('p1-sentence'),
+      p2Sentence: document.getElementById('p2-sentence'),
+      p1OptsGrid: document.getElementById('p1-opts-grid'),
+      p2OptsGrid: document.getElementById('p2-opts-grid'),
+      p1TypeBox: document.getElementById('p1-type-box'),
+      p2TypeBox: document.getElementById('p2-type-box'),
+      p1TypeInp: document.getElementById('p1-type-inp'),
+      p2TypeInp: document.getElementById('p2-type-inp'),
+      p1TypeSub: document.getElementById('p1-type-sub'),
+      p2TypeSub: document.getElementById('p2-type-sub'),
+      p1LockMask: document.getElementById('p1-lock-mask'),
+      p2LockMask: document.getElementById('p2-lock-mask'),
+      p1LockTime: document.getElementById('p1-lock-time'),
+      p2LockTime: document.getElementById('p2-lock-time'),
+      p1SleepMask: document.getElementById('p1-sleep-mask'),
+      p2SleepMask: document.getElementById('p2-sleep-mask'),
+      p1SleepTurns: document.getElementById('p1-sleep-turns'),
+      p2SleepTurns: document.getElementById('p2-sleep-turns'),
+
+      roundBar: document.getElementById('round-bar'),
+      barBadge: document.getElementById('bar-badge'),
+      barP1Res: document.getElementById('bar-p1-res'),
+      barP2Res: document.getElementById('bar-p2-res'),
+      btnNextRound: document.getElementById('btn-next-round'),
+
+      btnGlobalMode: document.getElementById('btn-global-mode'),
+      btnSfx: document.getElementById('btn-sfx'),
+      btnOpenSetup: document.getElementById('btn-open-setup'),
+
+      modalSetup: document.getElementById('modal-setup'),
+      cfgP1Name: document.getElementById('cfg-p1-name'),
+      cfgP2Name: document.getElementById('cfg-p2-name'),
+      cfgP1Grid: document.getElementById('cfg-p1-grid'),
+      cfgP2Grid: document.getElementById('cfg-p2-grid'),
+      btnStartBattle: document.getElementById('btn-start-battle'),
+
+      modalReward: document.getElementById('modal-reward'),
+      rewardTeamTitle: document.getElementById('reward-team-title'),
+
+      modalVictory: document.getElementById('modal-victory'),
+      vicHeadline: document.getElementById('vic-headline'),
+      vicCards: document.getElementById('vic-cards'),
+      vicErrCount: document.getElementById('vic-err-count'),
+      vicErrList: document.getElementById('vic-err-list'),
+      btnRematch: document.getElementById('btn-rematch'),
+      btnReconfig: document.getElementById('btn-reconfig')
+    };
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getTierLevel(streak) {
+      return Math.min(4, streak + 1);
+    }
+
+    function calcAttackDamage(team) {
+      const evoBonus = team.evolved ? 2 : 0;
+      return BASE_DMG + team.streak * STREAK_DMG_BONUS + evoBonus;
+    }
+
+    function pickQuestion(team, excludeId = null, excludeBase = null) {
+      const lv = getTierLevel(team.streak);
+      const list = TENSE_TIERS[lv];
+      let pool = list.filter(q => q.id !== excludeId && q.base !== excludeBase && !team.usedIds.has(q.id));
+      if (pool.length === 0) {
+        team.usedIds.clear();
+        pool = list.filter(q => q.id !== excludeId && q.base !== excludeBase);
+      }
+      if (pool.length === 0) {
+        pool = list.filter(q => q.id !== excludeId);
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      team.usedIds.add(chosen.id);
+      return {
+        id: chosen.id,
+        base: chosen.base,
+        ans: chosen.ans,
+        s: chosen.s,
+        lv,
+        options: shuffle(chosen.opts)
+      };
+    }
+
+    function renderPokemonSelectors() {
+      [
+        { key: 'p1', box: dom.cfgP1Grid, active: 'border-rose-400 bg-rose-500/20' },
+        { key: 'p2', box: dom.cfgP2Grid, active: 'border-sky-400 bg-sky-400/20' }
+      ].forEach(({ key, box, active }) => {
+        const cur = state[key].pokeId;
+        box.innerHTML = '';
+        POKEMON_ROSTER.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `p-1.5 rounded-xl border-2 flex flex-col items-center gap-1 transition ${
+            p.id === cur ? active : 'border-slate-800 bg-slate-950 hover:border-slate-600'
+          }`;
+          btn.innerHTML = `
+            <div class="w-9 h-9">${p.baseSvg}</div>
+            <div class="text-[11px] font-black text-white leading-none">${p.name}</div>
+            <div class="text-[9px] font-bold text-slate-400 leading-none">${p.tag}</div>
+          `;
+          btn.addEventListener('click', () => {
+            sfx.lock();
+            state[key].pokeId = p.id;
+            renderPokemonSelectors();
+          });
+          box.appendChild(btn);
+        });
+      });
+    }
+
+    function syncInputMode(side) {
+      const team = state[side];
+      const isType = team.mode === 'typing';
+      if (side === 'p1') {
+        dom.btnP1Mode.textContent = isType ? '🧩 OPTS' : '⌨️ TYPE';
+        dom.p1OptsGrid.classList.toggle('hidden', isType);
+        dom.p1TypeBox.classList.toggle('hidden', !isType);
+      } else {
+        dom.btnP2Mode.textContent = isType ? '🧩 OPTS' : '⌨️ TYPE';
+        dom.p2OptsGrid.classList.toggle('hidden', isType);
+        dom.p2TypeBox.classList.toggle('hidden', !isType);
+      }
+      const bothType = state.p1.mode === 'typing' && state.p2.mode === 'typing';
+      dom.btnGlobalMode.textContent = bothType ? '⌨️ TYPING' : '🧩 OPTIONS';
+    }
+
+    function renderSprites() {
+      const m1 = POKEMON_ROSTER.find(p => p.id === state.p1.pokeId) || POKEMON_ROSTER[4];
+      const m2 = POKEMON_ROSTER.find(p => p.id === state.p2.pokeId) || POKEMON_ROSTER[0];
+
+      dom.spriteP1.innerHTML = state.p1.evolved ? m1.evoSvg : m1.baseSvg;
+      dom.spriteP2.innerHTML = state.p2.evolved ? m2.evoSvg : m2.baseSvg;
+
+      dom.p1ElemTag.textContent = m1.tag;
+      dom.p2ElemTag.textContent = m2.tag;
+
+      dom.hudP1Evo.classList.toggle('hidden', !state.p1.evolved);
+      dom.hudP2Evo.classList.toggle('hidden', !state.p2.evolved);
+    }
+
+    function updateHud() {
+      const tierNames = ['LV.1 SIMPLE', 'LV.2 EXPANDED', 'LV.3 COMPOUND', 'LV.4 COMPLEX'];
+      [
+        {
+          team: state.p1,
+          bar: dom.hudP1HpBar,
+          hpVal: dom.hudP1HpVal,
+          shieldBadge: dom.hudP1ShieldBadge,
+          streakEl: dom.hudP1Streak,
+          lvEl: dom.hudP1Lv,
+          sleepEl: dom.hudP1Sleep,
+          tierTag: dom.p1TierTag
+        },
+        {
+          team: state.p2,
+          bar: dom.hudP2HpBar,
+          hpVal: dom.hudP2HpVal,
+          shieldBadge: dom.hudP2ShieldBadge,
+          streakEl: dom.hudP2Streak,
+          lvEl: dom.hudP2Lv,
+          sleepEl: dom.hudP2Sleep,
+          tierTag: dom.p2TierTag
+        }
+      ].forEach(({ team, bar, hpVal, shieldBadge, streakEl, lvEl, sleepEl, tierTag }) => {
+        const hp = Math.max(0, team.hp);
+        const pct = Math.round((hp / state.maxHp) * 100);
+        bar.style.width = `${pct}%`;
+
+        if (pct > 50) bar.className = 'hp-bar-fill h-full rounded-xs bg-emerald-400';
+        else if (pct > 25) bar.className = 'hp-bar-fill h-full rounded-xs bg-amber-400';
+        else bar.className = 'hp-bar-fill h-full rounded-xs bg-rose-500 animate-pulse';
+
+        hpVal.textContent = hp;
+
+        if (team.shield > 0) {
+          shieldBadge.classList.remove('hidden');
+          shieldBadge.textContent = `🛡️ ${team.shield}`;
+        } else {
+          shieldBadge.classList.add('hidden');
+        }
+
+        const lv = getTierLevel(team.streak);
+        const atk = calcAttackDamage(team);
+        const mod5 = team.streak % 5;
+        streakEl.textContent = `🔥${mod5}/5 · ⚔️${atk}`;
+        lvEl.textContent = `LV.${lv}`;
+        tierTag.textContent = tierNames[lv - 1];
+
+        if (team.sleepTurns > 0) {
+          sleepEl.classList.remove('hidden');
+          sleepEl.textContent = `💤${team.sleepTurns}T`;
+        } else {
+          sleepEl.classList.add('hidden');
+        }
+      });
+
+      dom.zzzP1.classList.toggle('hidden', state.p1.sleepTurns <= 0);
+      dom.zzzP2.classList.toggle('hidden', state.p2.sleepTurns <= 0);
+      renderSprites();
+    }
+
+    function startBattle() {
+      sfx.lock();
+      state.p1.name = dom.cfgP1Name.value.trim() || 'TEAM A';
+      state.p2.name = dom.cfgP2Name.value.trim() || 'TEAM B';
+
+      ['p1', 'p2'].forEach(side => {
+        state[side].hp = state.maxHp;
+        state[side].shield = 0;
+        state[side].streak = 0;
+        state[side].evolved = false;
+        state[side].sleepTurns = 0;
+        state[side].correct = 0;
+        state[side].mode = state.defaultMode;
+        state[side].usedIds.clear();
+        state[side].question = null;
+        state[side].choice = null;
+        state[side].lockTs = null;
+      });
+
+      state.round = 1;
+      state.missedLog = [];
+      state.pendingRewardTeam = null;
+
+      dom.hudP1Name.textContent = state.p1.name;
+      dom.hudP2Name.textContent = state.p2.name;
+
+      syncInputMode('p1');
+      syncInputMode('p2');
+      updateHud();
+
+      dom.modalSetup.classList.add('hidden');
+      dom.modalVictory.classList.add('hidden');
+      dom.modalReward.classList.add('hidden');
+      loadRound();
+    }
+
+    function resetArenaVisuals() {
+      dom.arena.classList.remove('vfx-water', 'vfx-grass', 'vfx-electric', 'vfx-fighting', 'vfx-fire', 'vfx-dragon', 'vfx-recoil', 'anim-shake');
+      dom.beamP1.classList.add('hidden');
+      dom.beamP2.classList.add('hidden');
+      dom.shieldP1.classList.add('hidden');
+      dom.shieldP2.classList.add('hidden');
+      dom.elemHitP1.classList.add('hidden');
+      dom.elemHitP2.classList.add('hidden');
+      dom.popP1.classList.add('hidden');
+      dom.popP2.classList.add('hidden');
+
+      dom.spriteP1.className = `w-20 h-20 sm:w-28 sm:h-28 anim-idle-l relative z-10 ${state.p1.evolved ? 'evolved-aura-p1' : ''}`;
+      dom.spriteP2.className = `w-20 h-20 sm:w-28 sm:h-28 anim-idle-r relative z-10 ${state.p2.evolved ? 'evolved-aura-p2' : ''}`;
+    }
+
+    function loadRound() {
+      clearInterval(state.timerId);
+      resetArenaVisuals();
+
+      state.resolved = false;
+      state.roundStartTs = performance.now();
+      state.p1.choice = null;
+      state.p1.lockTs = null;
+      state.p2.choice = null;
+      state.p2.lockTs = null;
+
+      dom.roundBar.classList.add('hidden');
+      dom.p1LockMask.classList.add('hidden');
+      dom.p2LockMask.classList.add('hidden');
+
+      dom.hudRound.textContent = state.round;
+      dom.calloutTop.textContent = `⚡ ROUND ${state.round} · SPEED PK`;
+      dom.calloutBot.textContent = 'Faster right answer strikes first!';
+
+      const q1 = pickQuestion(state.p1, null, null);
+      const q2 = pickQuestion(state.p2, q1.id, q1.base);
+      state.p1.question = q1;
+      state.p2.question = q2;
+
+      dom.p1Sentence.innerHTML = `${q1.s} <span class="inline-block ml-1 px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/45 text-rose-300 font-black text-xs sm:text-sm">[${q1.base}]</span>`;
+      dom.p2Sentence.innerHTML = `${q2.s} <span class="inline-block ml-1 px-2 py-0.5 rounded bg-sky-400/20 border border-sky-400/45 text-sky-300 font-black text-xs sm:text-sm">[${q2.base}]</span>`;
+
+      dom.p1TypeInp.value = '';
+      dom.p2TypeInp.value = '';
+      dom.p1TypeInp.disabled = false;
+      dom.p2TypeInp.disabled = false;
+      dom.p1TypeSub.disabled = false;
+      dom.p2TypeSub.disabled = false;
+
+      renderOptions('p1', q1.options);
+      renderOptions('p2', q2.options);
+      updateHud();
+
+      // Handle Sleep status locks
+      if (state.p1.sleepTurns > 0) {
+        dom.p1SleepTurns.textContent = `Asleep (${state.p1.sleepTurns} turn${state.p1.sleepTurns > 1 ? 's' : ''} left)`;
+        dom.p1SleepMask.classList.remove('hidden');
+        state.p1.choice = '__SLEEP__';
+        state.p1.lockTs = Infinity;
+      } else {
+        dom.p1SleepMask.classList.add('hidden');
+      }
+
+      if (state.p2.sleepTurns > 0) {
+        dom.p2SleepTurns.textContent = `Asleep (${state.p2.sleepTurns} turn${state.p2.sleepTurns > 1 ? 's' : ''} left)`;
+        dom.p2SleepMask.classList.remove('hidden');
+        state.p2.choice = '__SLEEP__';
+        state.p2.lockTs = Infinity;
+      } else {
+        dom.p2SleepMask.classList.add('hidden');
+      }
+
+      startRoundClock();
+    }
+
+    function renderOptions(side, opts) {
+      const isP1 = side === 'p1';
+      const grid = isP1 ? dom.p1OptsGrid : dom.p2OptsGrid;
+      const keys = isP1 ? ['1', '2', '3', '4'] : ['7', '8', '9', '0'];
+      const hover = isP1 ? 'hover:border-rose-400 hover:bg-rose-500/15' : 'hover:border-sky-400 hover:bg-sky-400/15';
+      const badge = isP1 ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' : 'bg-sky-400/20 text-sky-300 border-sky-400/40';
+
+      grid.innerHTML = '';
+      opts.forEach((phrase, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `spell-opt py-2 sm:py-2.5 px-2.5 rounded-xl bg-slate-950 border-2 border-slate-700 ${hover} flex items-center gap-2 text-left`;
+        btn.innerHTML = `
+          <span class="w-5 h-5 sm:w-6 sm:h-6 rounded border ${badge} font-pixel text-[8px] flex items-center justify-center shrink-0">${keys[i]}</span>
+          <span class="font-black text-xs sm:text-sm lg:text-base text-white tracking-wide truncate">${phrase}</span>
+        `;
+        btn.addEventListener('click', () => lockAnswer(side, phrase));
+        grid.appendChild(btn);
+      });
+    }
+
+    function normalizeAnswer(str) {
+      return (str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function lockAnswer(side, raw) {
+      if (state.resolved) return;
+      const team = state[side];
+      if (team.sleepTurns > 0 || team.choice !== null) return;
+
+      const clean = normalizeAnswer(raw);
+      if (!clean) return;
+
+      team.choice = clean;
+      team.lockTs = performance.now();
+      sfx.lock();
+
+      const sec = ((team.lockTs - state.roundStartTs) / 1000).toFixed(2);
+      if (side === 'p1') {
+        dom.p1LockTime.textContent = `${sec}s`;
+        dom.p1LockMask.classList.remove('hidden');
+        dom.p1TypeInp.disabled = true;
+        dom.p1TypeSub.disabled = true;
+      } else {
+        dom.p2LockTime.textContent = `${sec}s`;
+        dom.p2LockMask.classList.remove('hidden');
+        dom.p2TypeInp.disabled = true;
+        dom.p2TypeSub.disabled = true;
+      }
+
+      if (state.p1.choice !== null && state.p2.choice !== null) {
+        resolveTurn();
+      }
+    }
+
+    function startRoundClock() {
+      clearInterval(state.timerId);
+      state.timeLeft = ROUND_TIME;
+      dom.hudClock.textContent = `${state.timeLeft}s`;
+      dom.hudClock.className = 'mt-1 px-2 py-0.5 rounded-full bg-indigo-600 text-white font-black text-[10px] sm:text-xs shadow';
+
+      state.timerId = setInterval(() => {
+        if (state.resolved) {
+          clearInterval(state.timerId);
+          return;
+        }
+        state.timeLeft -= 1;
+        dom.hudClock.textContent = `${state.timeLeft}s`;
+        if (state.timeLeft <= 5 && state.timeLeft > 0) {
+          dom.hudClock.className = 'mt-1 px-2 py-0.5 rounded-full bg-rose-600 text-white font-black text-[10px] sm:text-xs shadow animate-pulse';
+        }
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerId);
+          resolveTurn();
+        }
+      }, 1000);
+    }
+
+    function showPopup(target, text, colorCls) {
+      target.textContent = text;
+      target.className = `absolute -top-9 z-30 whitespace-nowrap font-black text-base sm:text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] anim-popup ${colorCls}`;
+      target.classList.remove('hidden');
+    }
+
+    function applyDamageWithShield(defender, rawDmg) {
+      let absorbed = 0;
+      let hpLoss = rawDmg;
+      if (defender.shield > 0) {
+        absorbed = Math.min(defender.shield, rawDmg);
+        defender.shield -= absorbed;
+        hpLoss = rawDmg - absorbed;
+      }
+      defender.hp = Math.max(0, defender.hp - hpLoss);
+      return { absorbed, hpLoss };
+    }
+
+    function resolveTurn() {
+      if (state.resolved) return;
+      state.resolved = true;
+      clearInterval(state.timerId);
+
+      dom.p1LockMask.classList.add('hidden');
+      dom.p2LockMask.classList.add('hidden');
+
+      const q1 = state.p1.question;
+      const q2 = state.p2.question;
+      const p1Asleep = state.p1.sleepTurns > 0;
+      const p2Asleep = state.p2.sleepTurns > 0;
+
+      const p1Ok = !p1Asleep && state.p1.choice === normalizeAnswer(q1.ans);
+      const p2Ok = !p2Asleep && state.p2.choice === normalizeAnswer(q2.ans);
+
+      if (!p1Asleep && !p1Ok) {
+        state.missedLog.push({ team: state.p1.name, base: q1.base, ans: q1.ans, wrong: state.p1.choice || 'TIME UP' });
+      }
+      if (!p2Asleep && !p2Ok) {
+        state.missedLog.push({ team: state.p2.name, base: q2.base, ans: q2.ans, wrong: state.p2.choice || 'TIME UP' });
+      }
+
+      // Priority attacker calculation
+      let attackerSide = null;
+      let defenderHalfBlock = false;
+      let speedGap = '0.00';
+
+      if (p1Ok && p2Ok) {
+        if ((state.p1.lockTs ?? Infinity) <= (state.p2.lockTs ?? Infinity)) {
+          attackerSide = 'p1';
+          speedGap = (((state.p2.lockTs ?? 0) - (state.p1.lockTs ?? 0)) / 1000).toFixed(2);
+        } else {
+          attackerSide = 'p2';
+          speedGap = (((state.p1.lockTs ?? 0) - (state.p2.lockTs ?? 0)) / 1000).toFixed(2);
+        }
+        defenderHalfBlock = true;
+      } else if (p1Ok) {
+        attackerSide = 'p1';
+      } else if (p2Ok) {
+        attackerSide = 'p2';
+      }
+
+      const p1RawAtk = calcAttackDamage(state.p1);
+      const p2RawAtk = calcAttackDamage(state.p2);
+
+      // Update streaks (sleeping teams keep their current streak frozen)
+      if (!p1Asleep) {
+        if (p1Ok) {
+          state.p1.correct += 1;
+          state.p1.streak += 1;
+        } else {
+          state.p1.streak = 0;
+        }
+      }
+
+      if (!p2Asleep) {
+        if (p2Ok) {
+          state.p2.correct += 1;
+          state.p2.streak += 1;
+        } else {
+          state.p2.streak = 0;
+        }
+      }
+
+      // Decrement sleep turns after turn resolves
+      if (state.p1.sleepTurns > 0) state.p1.sleepTurns -= 1;
+      if (state.p2.sleepTurns > 0) state.p2.sleepTurns -= 1;
+
+      if (attackerSide === 'p1') {
+        const poke = POKEMON_ROSTER.find(p => p.id === state.p1.pokeId) || POKEMON_ROSTER[4];
+        const preShieldDmg = defenderHalfBlock ? Math.ceil(p1RawAtk * 0.5) : p1RawAtk;
+        const { absorbed, hpLoss } = applyDamageWithShield(state.p2, preShieldDmg);
+
+        sfx.attack();
+        if (defenderHalfBlock || absorbed > 0) sfx.shield();
+
+        dom.arena.classList.add(poke.vfxClass);
+        dom.spriteP1.className = `w-20 h-20 sm:w-28 sm:h-28 anim-dash-l relative z-10 ${state.p1.evolved ? 'evolved-aura-p1' : ''}`;
+        dom.beamP1.className = `absolute left-0 right-0 z-20 rounded-full ${poke.beamClass}`;
+        dom.beamP1.classList.remove('hidden');
+
+        setTimeout(() => {
+          dom.beamP1.classList.add('hidden');
+          dom.arena.classList.remove('anim-shake');
+          void dom.arena.offsetWidth;
+          dom.arena.classList.add('anim-shake');
+
+          dom.spriteP2.className = `w-20 h-20 sm:w-28 sm:h-28 anim-hurt-r relative z-10 ${state.p2.evolved ? 'evolved-aura-p2' : ''}`;
+          dom.elemHitP2.innerHTML = poke.hitSvg;
+          dom.elemHitP2.classList.remove('hidden');
+
+          if (defenderHalfBlock || absorbed > 0) {
+            dom.shieldP2.classList.remove('hidden');
+            dom.shieldP2.classList.add('anim-shield');
+            const label = absorbed > 0 ? `🛡️-${absorbed} | -${hpLoss} HP` : `🛡️ -${hpLoss} HP`;
+            showPopup(dom.popP2, label, 'text-cyan-300');
+          } else {
+            showPopup(dom.popP2, `-${hpLoss} HP 💥`, 'text-rose-400');
+          }
+          updateHud();
+        }, 230);
+
+        dom.calloutTop.textContent = defenderHalfBlock ? `⚡ ${state.p1.name} FASTER (+${speedGap}s)!` : `⚔️ ${state.p1.name} ${poke.tag} STRIKE!`;
+        dom.calloutBot.textContent = absorbed > 0
+          ? `Shield absorbed ${absorbed}, dealt ${hpLoss} HP!`
+          : `Dealt ${hpLoss} DMG!`;
+        dom.barBadge.className = 'px-2.5 py-0.5 rounded-lg bg-rose-500 text-white shrink-0';
+        dom.barBadge.textContent = `⚔️ ${state.p1.name} -${hpLoss} HP`;
+      } else if (attackerSide === 'p2') {
+        const poke = POKEMON_ROSTER.find(p => p.id === state.p2.pokeId) || POKEMON_ROSTER[0];
+        const preShieldDmg = defenderHalfBlock ? Math.ceil(p2RawAtk * 0.5) : p2RawAtk;
+        const { absorbed, hpLoss } = applyDamageWithShield(state.p1, preShieldDmg);
+
+        sfx.attack();
+        if (defenderHalfBlock || absorbed > 0) sfx.shield();
+
+        dom.arena.classList.add(poke.vfxClass);
+        dom.spriteP2.className = `w-20 h-20 sm:w-28 sm:h-28 anim-dash-r relative z-10 ${state.p2.evolved ? 'evolved-aura-p2' : ''}`;
+        dom.beamP2.className = `absolute left-0 right-0 z-20 rounded-full ${poke.beamClass}`;
+        dom.beamP2.classList.remove('hidden');
+
+        setTimeout(() => {
+          dom.beamP2.classList.add('hidden');
+          dom.arena.classList.remove('anim-shake');
+          void dom.arena.offsetWidth;
+          dom.arena.classList.add('anim-shake');
+
+          dom.spriteP1.className = `w-20 h-20 sm:w-28 sm:h-28 anim-hurt-l relative z-10 ${state.p1.evolved ? 'evolved-aura-p1' : ''}`;
+          dom.elemHitP1.innerHTML = poke.hitSvg;
+          dom.elemHitP1.classList.remove('hidden');
+
+          if (defenderHalfBlock || absorbed > 0) {
+            dom.shieldP1.classList.remove('hidden');
+            dom.shieldP1.classList.add('anim-shield');
+            const label = absorbed > 0 ? `🛡️-${absorbed} | -${hpLoss} HP` : `🛡️ -${hpLoss} HP`;
+            showPopup(dom.popP1, label, 'text-cyan-300');
+          } else {
+            showPopup(dom.popP1, `-${hpLoss} HP 💥`, 'text-rose-400');
+          }
+          updateHud();
+        }, 230);
+
+        dom.calloutTop.textContent = defenderHalfBlock ? `⚡ ${state.p2.name} FASTER (+${speedGap}s)!` : `⚔️ ${state.p2.name} ${poke.tag} STRIKE!`;
+        dom.calloutBot.textContent = absorbed > 0
+          ? `Shield absorbed ${absorbed}, dealt ${hpLoss} HP!`
+          : `Dealt ${hpLoss} DMG!`;
+        dom.barBadge.className = 'px-2.5 py-0.5 rounded-lg bg-sky-400 text-slate-950 shrink-0';
+        dom.barBadge.textContent = `⚔️ ${state.p2.name} -${hpLoss} HP`;
+      } else {
+        // Neither scored
+        sfx.recoil();
+        dom.arena.classList.add('vfx-recoil');
+        if (!p1Asleep) {
+          applyDamageWithShield(state.p1, RECOIL_DMG);
+          dom.spriteP1.className = `w-20 h-20 sm:w-28 sm:h-28 anim-hurt-l relative z-10 ${state.p1.evolved ? 'evolved-aura-p1' : ''}`;
+          showPopup(dom.popP1, `-${RECOIL_DMG} RECOIL`, 'text-slate-300');
+        }
+        if (!p2Asleep) {
+          applyDamageWithShield(state.p2, RECOIL_DMG);
+          dom.spriteP2.className = `w-20 h-20 sm:w-28 sm:h-28 anim-hurt-r relative z-10 ${state.p2.evolved ? 'evolved-aura-p2' : ''}`;
+          showPopup(dom.popP2, `-${RECOIL_DMG} RECOIL`, 'text-slate-300');
+        }
+        updateHud();
+
+        dom.calloutTop.textContent = '💫 NO HIT!';
+        dom.calloutBot.textContent = `Awake team(s) took ${RECOIL_DMG} recoil!`;
+        dom.barBadge.className = 'px-2.5 py-0.5 rounded-lg bg-slate-400 text-slate-950 shrink-0';
+        dom.barBadge.textContent = `💫 RECOIL -${RECOIL_DMG}`;
+      }
+
+      dom.barP1Res.textContent = p1Asleep
+        ? `${state.p1.name}: 💤 ASLEEP`
+        : `${state.p1.name}: [${q1.base}] → ${q1.ans} ${p1Ok ? '✅' : `❌(${state.p1.choice || '⏰'})`}`;
+      dom.barP2Res.textContent = p2Asleep
+        ? `${state.p2.name}: 💤 ASLEEP`
+        : `${state.p2.name}: [${q2.base}] → ${q2.ans} ${p2Ok ? '✅' : `❌(${state.p2.choice || '⏰'})`}`;
+
+      // Check for 5-streak awakening trigger (5, 10, 15...)
+      const p1Triggered5 = p1Ok && state.p1.streak > 0 && state.p1.streak % 5 === 0;
+      const p2Triggered5 = p2Ok && state.p2.streak > 0 && state.p2.streak % 5 === 0;
+
+      if (state.p1.hp <= 0 || state.p2.hp <= 0) {
+        dom.btnNextRound.textContent = 'RESULTS 🏆';
+      } else if (p1Triggered5 || p2Triggered5) {
+        dom.btnNextRound.textContent = '🔥 5-STREAK REWARD ▶';
+      } else {
+        dom.btnNextRound.textContent = 'NEXT ▶';
+      }
+
+      dom.roundBar.classList.remove('hidden');
+    }
+
+    function handleNextStep() {
+      sfx.lock();
+      if (state.p1.hp <= 0 || state.p2.hp <= 0) {
+        showVictory();
+        return;
+      }
+
+      const p1NeedsReward = state.p1.streak > 0 && state.p1.streak % 5 === 0 && state.p1.choice === normalizeAnswer(state.p1.question.ans);
+      const p2NeedsReward = state.p2.streak > 0 && state.p2.streak % 5 === 0 && state.p2.choice === normalizeAnswer(state.p2.question.ans);
+
+      if (p1NeedsReward) {
+        openRewardModal('p1');
+        return;
+      }
+      if (p2NeedsReward) {
+        openRewardModal('p2');
+        return;
+      }
+
+      state.round += 1;
+      loadRound();
+    }
+
+    function openRewardModal(side) {
+      state.pendingRewardTeam = side;
+      const team = state[side];
+      dom.rewardTeamTitle.textContent = `${team.name} 达成 ${team.streak} 连胜！请选择一项觉醒奖励：`;
+      dom.modalReward.classList.remove('hidden');
+    }
+
+    function applyAwakeningReward(type) {
+      const side = state.pendingRewardTeam;
+      if (!side) return;
+      const team = state[side];
+      const opp = side === 'p1' ? state.p2 : state.p1;
+      const popEl = side === 'p1' ? dom.popP1 : dom.popP2;
+      const oppPopEl = side === 'p1' ? dom.popP2 : dom.popP1;
+
+      dom.modalReward.classList.add('hidden');
+      state.pendingRewardTeam = null;
+
+      if (type === 'evolve') {
+        team.evolved = true;
+        sfx.evolve();
+        showPopup(popEl, '👑 EVOLVED! ATK +2', 'text-amber-300');
+      } else if (type === 'shield') {
+        team.shield += 10;
+        sfx.shield();
+        showPopup(popEl, '🛡️ SHIELD +10', 'text-cyan-300');
+      } else if (type === 'heal') {
+        team.hp = Math.min(state.maxHp, team.hp + 30);
+        sfx.heal();
+        showPopup(popEl, '💚 +30 HP', 'text-emerald-300');
+      } else if (type === 'sleep') {
+        opp.sleepTurns = 2;
+        sfx.sleep();
+        showPopup(oppPopEl, '💤 ASLEEP 2 TURNS', 'text-indigo-300');
+      }
+
+      updateHud();
+      state.round += 1;
+      loadRound();
+    }
+
+    function showVictory() {
+      clearInterval(state.timerId);
+      sfx.victory();
+      dom.modalVictory.classList.remove('hidden');
+
+      const t1 = state.p1;
+      const t2 = state.p2;
+      if (t1.hp > t2.hp) dom.vicHeadline.textContent = `🏆 ${t1.name} WINS!`;
+      else if (t2.hp > t1.hp) dom.vicHeadline.textContent = `🏆 ${t2.name} WINS!`;
+      else dom.vicHeadline.textContent = '🤝 DRAW MATCH!';
+
+      dom.vicCards.innerHTML = [t1, t2].map((t, i) => {
+        const poke = POKEMON_ROSTER.find(p => p.id === t.pokeId) || POKEMON_ROSTER[0];
+        const border = i === 0 ? 'border-rose-500/60 bg-rose-950/35' : 'border-sky-400/60 bg-sky-950/35';
+        return `
+          <div class="p-3.5 rounded-2xl border-2 ${border} flex items-center gap-3">
+            <div class="w-12 h-12 shrink-0">${t.evolved ? poke.evoSvg : poke.baseSvg}</div>
+            <div class="min-w-0">
+              <div class="font-black text-sm text-white truncate">${t.name} ${t.evolved ? '👑' : ''}</div>
+              <div class="text-xs font-extrabold text-slate-300 mt-0.5">HP ${t.hp}/${state.maxHp} · Correct ${t.correct}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      dom.vicErrCount.textContent = state.missedLog.length;
+      if (state.missedLog.length === 0) {
+        dom.vicErrList.innerHTML = `<div class="col-span-full text-center py-3 text-emerald-300 font-black text-xs">100% FLAWLESS VICTORY!</div>`;
+      } else {
+        dom.vicErrList.innerHTML = state.missedLog.map(item => `
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-black flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] text-slate-500 mr-1">[${item.team}]</span>
+              <span class="text-slate-300">[${item.base}]</span> → <strong class="text-emerald-300">${item.ans}</strong>
+            </div>
+            <span class="text-[10px] text-rose-400 line-through shrink-0">${item.wrong}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. EVENT LISTENERS & KEYBOARD CONTROLS
+     * =========================================================================
+     */
+    function bindEvents() {
+      // Starting HP buttons (80, 100, 120)
+      document.querySelectorAll('.cfg-hp').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.lock();
+          state.maxHp = Number(btn.dataset.hp);
+          document.querySelectorAll('.cfg-hp').forEach(b => {
+            b.className = 'cfg-hp py-1.5 rounded-xl text-xs font-black bg-slate-900 border border-slate-800 text-slate-400';
+          });
+          btn.className = 'cfg-hp py-1.5 rounded-xl text-xs font-black bg-emerald-400/20 border border-emerald-400 text-emerald-300';
+        });
+      });
+
+      // Default Input Mode buttons
+      document.querySelectorAll('.cfg-mode').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.lock();
+          state.defaultMode = btn.dataset.mode;
+          document.querySelectorAll('.cfg-mode').forEach(b => {
+            b.className = 'cfg-mode py-1.5 rounded-xl text-xs font-black bg-slate-900 border border-slate-800 text-slate-400';
+          });
+          btn.className = 'cfg-mode py-1.5 rounded-xl text-xs font-black bg-sky-400/20 border border-sky-400 text-sky-300';
+        });
+      });
+
+      // 5-Streak Awakening Reward buttons
+      document.querySelectorAll('.reward-choice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyAwakeningReward(btn.dataset.reward);
+        });
+      });
+
+      // Per-team & global mode toggles
+      dom.btnP1Mode.addEventListener('click', () => {
+        sfx.lock();
+        state.p1.mode = state.p1.mode === 'options' ? 'typing' : 'options';
+        syncInputMode('p1');
+      });
+      dom.btnP2Mode.addEventListener('click', () => {
+        sfx.lock();
+        state.p2.mode = state.p2.mode === 'options' ? 'typing' : 'options';
+        syncInputMode('p2');
+      });
+      dom.btnGlobalMode.addEventListener('click', () => {
+        sfx.lock();
+        const next = (state.p1.mode === 'typing' && state.p2.mode === 'typing') ? 'options' : 'typing';
+        state.p1.mode = next;
+        state.p2.mode = next;
+        syncInputMode('p1');
+        syncInputMode('p2');
+      });
+
+      // Typing submit buttons & Enter
+      dom.p1TypeSub.addEventListener('click', () => lockAnswer('p1', dom.p1TypeInp.value));
+      dom.p2TypeSub.addEventListener('click', () => lockAnswer('p2', dom.p2TypeInp.value));
+      dom.p1TypeInp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          lockAnswer('p1', dom.p1TypeInp.value);
+        }
+      });
+      dom.p2TypeInp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          lockAnswer('p2', dom.p2TypeInp.value);
+        }
+      });
+
+      // Flow controls
+      dom.btnStartBattle.addEventListener('click', startBattle);
+      dom.btnNextRound.addEventListener('click', handleNextStep);
+      dom.btnRematch.addEventListener('click', startBattle);
+      dom.btnReconfig.addEventListener('click', () => {
+        sfx.lock();
+        dom.modalVictory.classList.add('hidden');
+        dom.modalSetup.classList.remove('hidden');
+      });
+      dom.btnOpenSetup.addEventListener('click', () => {
+        clearInterval(state.timerId);
+        dom.modalSetup.classList.remove('hidden');
+      });
+
+      // SFX toggle
+      dom.btnSfx.addEventListener('click', () => {
+        sfx.enabled = !sfx.enabled;
+        dom.btnSfx.textContent = sfx.enabled ? '🔊 SFX' : '🔇 MUTE';
+        if (sfx.enabled) sfx.lock();
+      });
+
+      // Keyboard controls (1-4 for TEAM A, 7-0 for TEAM B, Space/Enter for Next)
+      window.addEventListener('keydown', e => {
+        if (!dom.modalSetup.classList.contains('hidden') || !dom.modalVictory.classList.contains('hidden') || !dom.modalReward.classList.contains('hidden')) return;
+        const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        if (tag === 'input') return;
+
+        if (!state.resolved) {
+          const map1 = { '1': 0, '2': 1, '3': 2, '4': 3 };
+          const map2 = { '7': 0, '8': 1, '9': 2, '0': 3 };
+          if (e.key in map1 && state.p1.mode === 'options' && state.p1.question) {
+            e.preventDefault();
+            lockAnswer('p1', state.p1.question.options[map1[e.key]]);
+          } else if (e.key in map2 && state.p2.mode === 'options' && state.p2.question) {
+            e.preventDefault();
+            lockAnswer('p2', state.p2.question.options[map2[e.key]]);
+          }
+        } else if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          handleNextStep();
+        }
+      });
+    }
+
+    renderPokemonSelectors();
+    bindEvents();
+  </script>
+</body>
+</html>
